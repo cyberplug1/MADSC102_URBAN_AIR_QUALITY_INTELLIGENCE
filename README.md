@@ -173,6 +173,11 @@ These queries demonstrate aggregation, grouping, ranking, filtering and analytic
 
 13. Interactive Dashboard
 The Databricks dashboard provides an interactive interface for exploring the cleaned dataset.
+<img width="1280" height="800" alt="Screenshot 2026-12-10 at 5 46 35 PM" src="https://github.com/user-attachments/assets/5de0ab0e-468e-46a9-9e2a-ac08f8842bb1" />
+<img width="1280" height="800" alt="Screenshot 2026-12-10 at 5 48 10 PM" src="https://github.com/user-attachments/assets/becefe11-2204-458b-b338-dd830a982a50" />
+<img width="1280" height="800" alt="Screenshot 2026-12-10 at 5 47 47 PM" src="https://github.com/user-attachments/assets/03b98de8-f65d-4aff-8fcf-1b45748227c5" />
+
+
 
 Visualisations
 Average AQI by City
