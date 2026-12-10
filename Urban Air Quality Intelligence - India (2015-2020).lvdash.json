@@ -1,0 +1,545 @@
+{
+  "datasets": [
+    {
+      "name": "26ec6077",
+      "displayName": "Air_Quality_Dashboard_Data",
+      "queryLines": [
+        "SELECT\n",
+        "    city,\n",
+        "    datetime,\n",
+        "    CAST(datetime AS DATE) AS observation_date,\n",
+        "    DATE_TRUNC('MONTH', datetime) AS month,\n",
+        "    aqi,\n",
+        "    aqi_bucket,\n",
+        "    aqi_quality_flag,\n",
+        "    CASE\n",
+        "        WHEN aqi IS NOT NULL THEN 1\n",
+        "        ELSE 0\n",
+        "    END AS available_aqi_flag,\n",
+        "    CASE\n",
+        "        WHEN aqi_bucket = 'Severe' THEN 1\n",
+        "        ELSE 0\n",
+        "    END AS severe_flag,\n",
+        "    CASE\n",
+        "        WHEN aqi_quality_flag = 'Extreme' THEN 1\n",
+        "        ELSE 0\n",
+        "    END AS extreme_flag\n",
+        "FROM workspace.urban_air_quality.silver_air_quality;"
+      ],
+      "columns": [
+        {
+          "displayName": "Severe Pollution Rate",
+          "description": "",
+          "expression": "ROUND(\n    TRY_DIVIDE(\n        SUM(severe_flag),\n        SUM(available_aqi_flag)\n    ) * 100,\n    2\n)"
+        },
+        {
+          "displayName": "AQI Data Availability",
+          "description": "",
+          "expression": "ROUND(\n    100.0 * TRY_DIVIDE(\n        SUM(available_aqi_flag),\n        COUNT(*)\n    ), 2\n)"
+        }
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "6f13ea7f",
+      "displayName": "Air Quality_Dashboard",
+      "layout": [
+        {
+          "widget": {
+            "name": "average-aqi-by-city",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "avg(aqi)",
+                      "expression": "AVG(`aqi`)"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "showDescription": false,
+                "title": {
+                  "value": "<span style=\"text-align:left;display:block\">                                                                               <span style=\"font-family:Impact\">Average AQI by City</span></span>\n<p>&nbsp;</p>\n\n<p>&nbsp;</p>\n",
+                  "fields": []
+                },
+                "description": {
+                  "value": "`Average AQI by City`",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(aqi)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "city",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 7
+          }
+        },
+        {
+          "widget": {
+            "name": "historical-monthly-aqi-trends",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "monthly(month)",
+                      "expression": "DATE_TRUNC(\"MONTH\", `month`)"
+                    },
+                    {
+                      "name": "avg(aqi)",
+                      "expression": "AVG(`aqi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "**Historical monthly AQI trends**",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "monthly(month)",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(aqi)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 7,
+            "width": 12,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "severe-pollution-rate-by-city",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "measure(Severe Pollution Rate)",
+                      "expression": "MEASURE(`Severe Pollution Rate`)"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "`Severe Pollution Rate by City (%)`",
+                  "fields": []
+                }
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  {
+                    "themeColorType": "visualizationColors",
+                    "position": 7
+                  }
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(Severe Pollution Rate)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "city",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 13,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "73c9a08e",
+            "queries": [
+              {
+                "name": "dashboards/01f1f48abdc7159bb5a5dbe276d76215/datasets/01f1f48b561d1a7c8bd986c3af20417e_city",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "city_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "city",
+                    "queryName": "dashboards/01f1f48abdc7159bb5a5dbe276d76215/datasets/01f1f48b561d1a7c8bd986c3af20417e_city"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 21,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "6d3d602c",
+            "queries": [
+              {
+                "name": "dashboards/01f1f48abdc7159bb5a5dbe276d76215/datasets/01f1f48b561d1a7c8bd986c3af20417e_observation_date",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "observation_date",
+                      "expression": "`observation_date`"
+                    },
+                    {
+                      "name": "observation_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true
+              },
+              "widgetType": "filter-date-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "observation_date",
+                    "queryName": "dashboards/01f1f48abdc7159bb5a5dbe276d76215/datasets/01f1f48b561d1a7c8bd986c3af20417e_observation_date"
+                  }
+                ]
+              }
+            },
+            "filterSources": {
+              "mode": "EXCLUDE",
+              "page": {
+                "names": [
+                  "73c9a08e"
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 21,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "total-observations",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "count(*)",
+                      "expression": "COUNT(`*`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Total Observations",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "count(*)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "filterSources": {
+              "mode": "EXCLUDE",
+              "global": {
+                "all": true
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 27,
+            "width": 12,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "cities-covered",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "countdistinct(city)",
+                      "expression": "COUNT(DISTINCT `city`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Cities Covered",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "countdistinct(city)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 30,
+            "width": 4,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "average-aqi1",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "avg(aqi)",
+                      "expression": "AVG(`aqi`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "Average AQI",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "avg(aqi)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 30,
+            "width": 3,
+            "height": 5
+          }
+        },
+        {
+          "widget": {
+            "name": "aqi-data-availability",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "26ec6077",
+                  "fields": [
+                    {
+                      "name": "measure(AQI Data Availability)",
+                      "expression": "MEASURE(`AQI Data Availability`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": {
+                  "value": "AQI Data Availability",
+                  "fields": []
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(AQI Data Availability)"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 30,
+            "width": 5,
+            "height": 5
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "66861fbf",
+      "displayName": "Global Filters",
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
